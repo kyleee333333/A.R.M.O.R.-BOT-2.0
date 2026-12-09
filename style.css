@@ -169,3 +169,62 @@ select{max-width:140px}
 .page-shell{padding:26px 16px max(30px,env(safe-area-inset-bottom))}
 .metric-number{font-size:40px}
 }
+/* ---- Extra-large header ---- */
+.topbar{height:168px}
+.logo-btn,.seal-right{width:124px;height:124px;padding:5px}
+.logo-menu{margin-right:28px}
+.seal-right{margin-left:28px}
+.brand{gap:20px}
+.brand-mark{width:72px;height:72px;border-radius:22px}
+.brand-mark span{width:8px}
+.brand-mark span:nth-child(1){height:20px}.brand-mark span:nth-child(2){height:36px}.brand-mark span:nth-child(3){height:26px}
+.brand strong{font-size:44px;letter-spacing:.025em}
+.brand small{font-size:22px;margin-top:6px}
+.connection,.mode-chip{font-size:19px;padding:12px 20px}
+.connection i{width:10px;height:10px}
+.icon-button,.button{min-height:72px;font-size:21px;padding:0 26px}
+.icon-button{width:72px;font-size:32px;padding:0}
+.top-actions{gap:22px}
+.popup-menu{top:calc(100% + 16px);width:min(440px,calc(100vw - 32px))}
+.popup-head img{width:60px;height:60px}
+.popup-head strong{font-size:20px}
+.popup-head small{font-size:15px}
+.popup-menu [role="menuitem"]{min-height:58px;font-size:20px}
+@media(max-width:1250px){
+.brand-mark{display:none}
+.brand strong{font-size:36px}
+.brand small{font-size:19px}
+.logo-btn,.seal-right{width:108px;height:108px}
+.topbar{height:148px}
+}
+@media(max-width:900px){
+.topbar{height:120px;padding:0 16px}
+.logo-btn,.seal-right{width:80px;height:80px}
+.logo-menu{margin-right:14px}
+.seal-right{margin-left:14px}
+.brand strong{font-size:28px}
+.brand small{font-size:15px}
+.icon-button{width:56px;min-height:56px;font-size:26px}
+.button,.connection{min-height:56px;font-size:16px;padding:0 16px}
+.top-actions{gap:12px}
+}
+@media(max-width:640px){
+.topbar{height:104px;padding:0 12px}
+.logo-btn{width:70px;height:70px}
+.seal-right{width:66px;height:66px;margin-left:8px}
+.logo-menu{margin-right:10px}
+.brand strong{font-size:22px;letter-spacing:.015em}
+.brand small{display:block;font-size:12px}
+.top-actions{gap:8px}
+.icon-button{width:50px;min-height:50px}
+.popup-menu{top:calc(100% + 10px)}
+}
+@media(max-width:520px){
+.connection{display:none}
+.brand{overflow:hidden}
+.brand>span:last-child{min-width:0}
+.brand strong{font-size:20px;white-space:nowrap}
+.brand small{white-space:nowrap}
+.logo-btn{width:66px;height:66px}
+.seal-right{width:62px;height:62px}
+}
