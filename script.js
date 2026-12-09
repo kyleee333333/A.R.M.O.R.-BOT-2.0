@@ -53,3 +53,29 @@
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;$('installBtn').hidden=false});$('installBtn').addEventListener('click',async()=>{if(!state.installPrompt)return;state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$('installBtn').hidden=true});if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
   state.telemetry=defaults();state.history=[1.2,1.24,1.21,1.29,1.31,1.36,1.33,1.4,1.42];state.positions=[[16.5579,121.2998],[16.55795,121.2999],[16.558,121.3]];state.events=[{title:'Dashboard started',detail:'Showing demo telemetry until a device connects.',level:'info',time:'Now'}];renderEvents();render(state.telemetry);state.demoTimer=setInterval(demoTick,1000);connectStream();cameraRetry();state.cameraRetryTimer=setInterval(()=>{if($('cameraImage').hidden)cameraRetry()},10000);
 })();
+
+;(()=>{
+  const btn=document.getElementById('menuBtn'),menu=document.getElementById('logoMenu');
+  if(!btn||!menu)return;
+  const items=()=>[...menu.querySelectorAll('[role="menuitem"]')];
+  const open=()=>{menu.hidden=false;btn.setAttribute('aria-expanded','true');const f=items()[0];if(f)f.focus()};
+  const close=(refocus)=>{menu.hidden=true;btn.setAttribute('aria-expanded','false');if(refocus)btn.focus()};
+  btn.addEventListener('click',e=>{e.stopPropagation();menu.hidden?open():close(true)});
+  document.addEventListener('click',e=>{if(!menu.hidden&&!menu.contains(e.target)&&e.target!==btn)close(false)});
+  menu.addEventListener('click',e=>{
+    const it=e.target.closest('[role="menuitem"]');if(!it)return;
+    if(it.dataset.action==='theme'){document.getElementById('themeBtn').click();return}
+    const t=document.getElementById(it.dataset.target);close(false);
+    if(t){const card=t.closest('section,article')||t;card.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+  });
+  document.addEventListener('keydown',e=>{
+    if(menu.hidden)return;
+    if(e.key==='Escape'){close(true);return}
+    const list=items(),i=list.indexOf(document.activeElement);
+    if(e.key==='ArrowDown'){e.preventDefault();list[(i+1)%list.length].focus()}
+    else if(e.key==='ArrowUp'){e.preventDefault();list[(i-1+list.length)%list.length].focus()}
+    else if(e.key==='Home'){e.preventDefault();list[0].focus()}
+    else if(e.key==='End'){e.preventDefault();list[list.length-1].focus()}
+    else if(e.key==='Tab'){close(false)}
+  });
+})();
