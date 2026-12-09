@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -13,9 +13,10 @@
 <body>
   <a class="skip-link" href="#main">Skip to monitoring</a>
   <header class="topbar">
-    <a class="brand" href="/" aria-label="A.R.M.O.R. BOT home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>A.R.M.O.R. BOT</strong><small>Flood intelligence system</small></span></a>
+    <div class="brand-cluster"><span class="school-seal" aria-hidden="true">Q</span><button id="menuBtn" class="icon-button menu-button" aria-label="Open dashboard menu" aria-expanded="false" aria-controls="sideMenu">☰</button><a class="brand" href="/" aria-label="A.R.M.O.R. BOT home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>A.R.M.O.R. BOT</strong><small>Flood intelligence system</small></span></a></div>
     <div class="top-actions"><span id="connection" class="connection"><i></i><span>Connecting</span></span><button id="installBtn" class="button button-quiet" hidden>Install app</button><button id="themeBtn" class="icon-button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button></div>
   </header>
+  <nav id="sideMenu" class="side-menu" aria-label="Dashboard sections" hidden><div class="menu-school"><span class="school-seal">Q</span><div><strong>Quirino General High School</strong><small>Cabarroguis, Quirino · Est. 1982</small></div></div><a href="#main">Live monitoring</a><a href="#depthTitle">Water level depth</a><a href="#cameraTitle">Waterway camera</a><a href="#powerTitle">Battery &amp; solar</a><a href="#stabilityTitle">Stability</a><a href="#qualityTitle">pH level</a><a href="#microTitle">Microplastic level</a><a href="#gpsTitle">GPS location</a><a href="#alarmTitle">Alarm system</a><a href="#eventsTitle">Recent events</a><button id="menuThemeBtn" class="menu-theme" type="button">Toggle light / dark theme</button></nav>
   <main id="main" class="page-shell">
     <section class="page-heading"><div><p class="eyebrow">Field station <span class="dot-separator">·</span> <span id="stationId">ARMOR-01</span></p><h1>Live monitoring</h1><p class="subheading">Flood conditions, platform health and water quality in one view.</p></div><div class="heading-meta"><span id="dataMode" class="mode-chip">Demo data</span><span class="updated-label">Updated <time id="updatedAt">—</time></span></div></section>
     <section class="status-banner status-normal" id="statusBanner" aria-live="polite"><span class="status-icon" aria-hidden="true"></span><div><p class="status-overline">Current flood status</p><h2 id="overallStatus">Normal</h2><p id="statusMessage">Water level is below the warning threshold.</p></div><span class="status-value"><strong id="depthSummary">1.42</strong><small>m water depth</small></span></section>
