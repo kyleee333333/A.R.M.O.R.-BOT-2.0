@@ -228,3 +228,39 @@ select{max-width:140px}
 .logo-btn{width:66px;height:66px}
 .seal-right{width:62px;height:62px}
 }
+
+/* ---- Alarm system fixes ---- */
+.lamp{width:30px;height:30px;border-width:3px}
+.lamp.lamp-on-visual{background:var(--amber);border-color:color-mix(in srgb,var(--amber) 55%,#fff);box-shadow:0 0 0 6px color-mix(in srgb,var(--amber) 22%,transparent),0 0 22px color-mix(in srgb,var(--amber) 55%,transparent)}
+.lamp.lamp-on-acoustic{background:var(--red);border-color:color-mix(in srgb,var(--red) 55%,#fff);box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 22%,transparent),0 0 22px color-mix(in srgb,var(--red) 55%,transparent)}
+.alarm-lamps{grid-template-columns:1fr 1fr;gap:14px}
+.lamp-item{gap:16px;padding:20px 18px;transition:background .25s,border-color .25s}
+.lamp-item:has(.lamp-on-visual){background:var(--amber-soft);border-color:color-mix(in srgb,var(--amber) 55%,var(--border))}
+.lamp-item:has(.lamp-on-acoustic){background:var(--red-soft);border-color:color-mix(in srgb,var(--red) 55%,var(--border))}
+.lamp-item strong{font-size:21px;line-height:1.2}
+.lamp-item p{font-size:16px;line-height:1.35}
+.control-row{min-height:76px;gap:20px;padding:12px 0}
+.control-row strong{font-size:20px}
+.control-row p{font-size:16px}
+.manual-controls{padding-left:16px}
+.manual-controls select{min-height:54px;font-size:18px;padding:0 38px 0 14px;border-radius:12px}
+.switch{min-width:64px;min-height:52px}
+.switch-track{width:58px;height:32px}
+.switch-track:after{left:4px;top:4px;width:22px;height:22px}
+.switch input:checked+.switch-track:after{transform:translateX(26px)}
+#alarmNotice{font-size:17px;line-height:1.45}
+.small-status{font-size:16px;padding:8px 14px}
+@media(max-width:1100px){
+section[aria-labelledby="alarmTitle"],section[aria-labelledby="eventsTitle"]{grid-column:span 12}
+}
+@media(max-width:520px){
+.alarm-lamps{grid-template-columns:1fr}
+.lamp-item{padding:16px}
+.control-row strong{font-size:18px}
+.control-row p{font-size:15px}
+.manual-controls select{max-width:150px;font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+@keyframes sirenPulse{0%,100%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 22%,transparent),0 0 22px color-mix(in srgb,var(--red) 55%,transparent)}50%{box-shadow:0 0 0 12px color-mix(in srgb,var(--red) 10%,transparent),0 0 32px color-mix(in srgb,var(--red) 75%,transparent)}}
+.lamp.lamp-on-acoustic{animation:sirenPulse 1s ease-in-out infinite}
+}
