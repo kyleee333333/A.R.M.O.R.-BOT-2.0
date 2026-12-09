@@ -13,8 +13,26 @@
 <body>
   <a class="skip-link" href="#main">Skip to monitoring</a>
   <header class="topbar">
+    <div class="logo-menu">
+      <button id="menuBtn" class="logo-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="logoMenu" aria-label="Open menu" title="Menu"><img src="assets/qghs-logo.png" alt="Quirino General High School seal" width="44" height="44"></button>
+      <div id="logoMenu" class="popup-menu" role="menu" aria-label="Dashboard menu" hidden>
+        <div class="popup-head"><img src="assets/qghs-logo.png" alt="" width="36" height="36"><div><strong>Quirino General High School</strong><small>Cabarroguis, Quirino · Est. 1982</small></div></div>
+        <button role="menuitem" type="button" data-target="main">Live monitoring</button>
+        <button role="menuitem" type="button" data-target="depthTitle">Water level depth</button>
+        <button role="menuitem" type="button" data-target="cameraTitle">Waterway camera</button>
+        <button role="menuitem" type="button" data-target="powerTitle">Battery &amp; solar</button>
+        <button role="menuitem" type="button" data-target="stabilityTitle">Stability</button>
+        <button role="menuitem" type="button" data-target="qualityTitle">pH level</button>
+        <button role="menuitem" type="button" data-target="microTitle">Microplastic level</button>
+        <button role="menuitem" type="button" data-target="gpsTitle">GPS location</button>
+        <button role="menuitem" type="button" data-target="alarmTitle">Alarm system</button>
+        <button role="menuitem" type="button" data-target="eventsTitle">Recent events</button>
+        <div class="popup-sep" role="separator"></div>
+        <button role="menuitem" type="button" data-action="theme">Toggle light / dark theme</button>
+      </div>
+    </div>
     <a class="brand" href="/" aria-label="A.R.M.O.R. BOT home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>A.R.M.O.R. BOT</strong><small>Flood intelligence system</small></span></a>
-    <div class="top-actions"><span id="connection" class="connection"><i></i><span>Connecting</span></span><button id="installBtn" class="button button-quiet" hidden>Install app</button><button id="themeBtn" class="icon-button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button></div>
+    <div class="top-actions"><span id="connection" class="connection"><i></i><span>Connecting</span></span><button id="installBtn" class="button button-quiet" hidden>Install app</button><button id="themeBtn" class="icon-button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button></div><img class="seal-right" src="assets/quirino-seal.png" alt="Lalawigan ng Quirino seal" width="44" height="42">
   </header>
   <main id="main" class="page-shell">
     <section class="page-heading"><div><p class="eyebrow">Field station <span class="dot-separator">·</span> <span id="stationId">ARMOR-01</span></p><h1>Live monitoring</h1><p class="subheading">Flood conditions, platform health and water quality in one view.</p></div><div class="heading-meta"><span id="dataMode" class="mode-chip">Demo data</span><span class="updated-label">Updated <time id="updatedAt">—</time></span></div></section>
