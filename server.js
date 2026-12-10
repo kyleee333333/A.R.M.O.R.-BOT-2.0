@@ -101,11 +101,11 @@ function cameraRequest(req, res) {
   upstream.end();
 }
 app.get('/api/camera', cameraRequest);
-app.get('/manifest.webmanifest', (req, res) => { res.type('application/manifest+json').send(JSON.stringify({ id: '/', name: 'A.R.M.O.R. BOT Flood Monitor', short_name: 'A.R.M.O.R. BOT', description: 'Flood, power and water-quality monitoring', start_url: '/', scope: '/', display: 'standalone', background_color: '#0b1115', theme_color: '#0b1115', orientation: 'any', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }] })); });
+app.get('/manifest.webmanifest', (req, res) => { res.type('application/manifest+json').send(JSON.stringify({ id: '/', name: 'A.R.M.O.R. BOT Flood Monitor', short_name: 'A.R.M.O.R. BOT', description: 'Flood, power and water-quality monitoring', start_url: '/', scope: '/', display: 'standalone', background_color: '#0a1a2c', theme_color: '#0b2545', orientation: 'any', icons: [{ src: '/icon.svg', sizes: 'any', type: 'image/svg+xml', purpose: 'any maskable' }] })); });
 app.get('/icon.svg', (req, res) => { res.type('image/svg+xml').send(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0b1115"/><rect x="19" y="19" width="90" height="90" rx="22" fill="#10262b" stroke="#55d6e8" stroke-width="3"/><path d="M32 78h15V49h13v29h13V37h13v41h13" fill="none" stroke="#55d6e8" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`); });
 app.get('/service-worker.js', (req, res) => { res.type('application/javascript').set({ 'Service-Worker-Allowed': '/', 'Cache-Control': 'no-cache' }).send(`'use strict';
-const CACHE='armor-bot-shell-v6';
-const SHELL=['/','/style.css','/script.js','/manifest.webmanifest','/icon.svg','/assets/qghs-logo.png','/assets/quirino-seal.png'];
+const CACHE='armor-bot-shell-v7';
+const SHELL=['/','/style.css','/script.js','/manifest.webmanifest','/icon.svg','/assets/qghs-logo.png','/assets/quirino-seal.png','/assets/armor-bot.webp','/fonts/barlow-condensed-latin-800-normal.woff2','/fonts/barlow-condensed-latin-700-normal.woff2','/fonts/barlow-condensed-latin-600-normal.woff2','/fonts/inter-latin-400-normal.woff2','/fonts/inter-latin-500-normal.woff2','/fonts/inter-latin-600-normal.woff2','/fonts/inter-latin-700-normal.woff2'];
 const isShell=p=>SHELL.includes(p);
 self.addEventListener('install',event=>{event.waitUntil(caches.open(CACHE).then(cache=>Promise.all(SHELL.map(u=>fetch(new Request(u,{cache:'reload'})).then(r=>r.ok?cache.put(u,r):null).catch(()=>null)))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
