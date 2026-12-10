@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1115">
+  <meta name="theme-color" content="#0b2545">
   <meta name="description" content="A.R.M.O.R. BOT flood and water-quality monitoring dashboard">
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/barlow-condensed-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
   <title>A.R.M.O.R. BOT · Monitoring</title>
 </head>
@@ -32,11 +33,44 @@
         <button role="menuitem" type="button" data-action="theme">Toggle light / dark theme</button>
       </div>
     </div>
-    <a class="brand" href="/" aria-label="A.R.M.O.R. BOT home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>A.R.M.O.R. BOT</strong><small>Flood intelligence system</small></span></a>
+    <a class="brand" href="/" aria-label="A.R.M.O.R. BOT home"><span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span><span><strong>A.R.M.O.R. <i>BOT</i></strong><small>Flood intelligence system</small></span></a>
     <div class="top-actions"><span id="connection" class="connection"><i></i><span>Connecting</span></span><button id="installBtn" class="button button-quiet" hidden>Install app</button><button id="themeBtn" class="icon-button" aria-label="Toggle light or dark theme" title="Toggle theme">◐</button></div><img class="seal-right" src="assets/quirino-seal.png" alt="Lalawigan ng Quirino seal" width="44" height="42">
   </header>
+  <section class="hero-band" aria-labelledby="pageTitle">
+    <svg class="hero-wall" aria-hidden="true" focusable="false" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+<defs>
+<linearGradient id="hSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071a33"/><stop offset=".45" stop-color="#1b4f7a"/><stop offset=".72" stop-color="#e98a4b"/><stop offset="1" stop-color="#ffd6a0"/></linearGradient>
+<radialGradient id="hSun"><stop offset="0" stop-color="#fff3d1"/><stop offset=".35" stop-color="#ffc175" stop-opacity=".8"/><stop offset="1" stop-color="#ff9a4a" stop-opacity="0"/></radialGradient>
+<linearGradient id="hRiv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6b57a"/><stop offset=".25" stop-color="#4c8bb0"/><stop offset="1" stop-color="#0b3a5a"/></linearGradient>
+<linearGradient id="hMst" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#ffe9d2" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#hSky)"/>
+<circle cx="1120" cy="470" r="260" fill="url(#hSun)"/><circle cx="1120" cy="480" r="44" fill="#fff4d8"/>
+<path d="M0 470 L120 380 L230 440 L360 330 L470 420 L610 300 L760 430 L900 340 L1040 440 L1190 320 L1330 430 L1460 350 L1600 440 V560 H0Z" fill="#37597a" opacity=".85"/>
+<path d="M0 520 L140 440 L260 500 L420 410 L560 500 L720 430 L880 510 L1040 440 L1200 510 L1360 430 L1500 500 L1600 460 V600 H0Z" fill="#2a4a62"/>
+<path d="M0 570 Q200 500 420 560 T820 540 T1240 560 T1600 520 V640 H0Z" fill="#1d3f3f"/>
+<path d="M0 610 Q260 560 520 610 T1040 600 T1600 590 V700 H0Z" fill="#17342f"/>
+<path d="M800 575 C770 640 910 670 830 740 S640 830 560 900 H1180 C1100 820 1160 760 1040 705 S950 640 870 575Z" fill="url(#hRiv)"/>
+<g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2.4" stroke-linecap="round">
+<path class="h-sh" d="M830 600 C800 660 900 690 840 750"/><path class="h-sh" d="M850 620 C830 680 930 700 880 770"/><path class="h-sh" d="M900 640 C880 700 980 720 960 790"/>
+<path class="h-sh" d="M780 700 C730 760 700 800 650 860"/><path class="h-sh" d="M900 760 C940 800 960 830 980 880"/><path class="h-sh" d="M840 790 C800 820 780 850 760 890"/>
+</g>
+<path d="M0 760 Q150 690 360 740 T640 830 L560 900 H0Z" fill="#102a24"/>
+<path d="M1600 740 Q1400 680 1230 750 T1040 840 L1180 900 H1600Z" fill="#102a24"/>
+<g fill="#0c211c"><path d="M120 760 l22 -90 l22 90z"/><path d="M180 780 l26 -110 l26 110z"/><path d="M70 790 l18 -70 l18 70z"/><path d="M1390 770 l24 -100 l24 100z"/><path d="M1460 790 l20 -80 l20 80z"/><path d="M1320 800 l18 -70 l18 70z"/></g>
+<rect class="h-mist" x="-100" y="560" width="1800" height="120" fill="url(#hMst)"/>
+</svg>
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Field station <span class="dot-separator">·</span> <span id="stationId">ARMOR-01</span></p>
+        <h1 id="pageTitle">Live monitoring<em>ARMOR BOT listens.</em></h1>
+        <p class="hero-lead">Flood conditions, platform health and water quality in one view.</p>
+        <div class="hero-meta"><span id="dataMode" class="mode-chip">Demo data</span><span class="updated-label">Updated <time id="updatedAt">—</time></span></div>
+      </div>
+      <div class="hero-robot"><img src="assets/armor-bot.webp" alt="A.R.M.O.R. BOT 2.0, an orange and blue river robot with a solar panel, rain gauge, siren and beacon" width="900" height="639"><div class="hero-ripples" aria-hidden="true"><i></i><i></i><i></i></div></div>
+    </div>
+  </section>
   <main id="main" class="page-shell">
-    <section class="page-heading"><div><p class="eyebrow">Field station <span class="dot-separator">·</span> <span id="stationId">ARMOR-01</span></p><h1>Live monitoring</h1><p class="subheading">Flood conditions, platform health and water quality in one view.</p></div><div class="heading-meta"><span id="dataMode" class="mode-chip">Demo data</span><span class="updated-label">Updated <time id="updatedAt">—</time></span></div></section>
     <section class="status-banner status-normal" id="statusBanner" aria-live="polite"><span class="status-icon" aria-hidden="true"></span><div><p class="status-overline">Current flood status</p><h2 id="overallStatus">Normal</h2><p id="statusMessage">Water level is below the warning threshold.</p></div><span class="status-value"><strong id="depthSummary">1.42</strong><small>m water depth</small></span></section>
 
     <div class="dashboard-grid">
@@ -55,7 +89,7 @@
       <section class="card span-6" aria-labelledby="alarmTitle"><div class="card-heading"><div><p class="eyebrow">Response controls</p><h2 id="alarmTitle">Alarm system</h2></div><span class="small-status" id="alarmModeLabel">Automatic mode</span></div><div class="alarm-lamps"><div class="lamp-item"><span id="visualLamp" class="lamp lamp-off" aria-hidden="true"></span><div><strong>Visual alarm</strong><p id="visualAlarmText" class="muted">Off · warning indicator</p></div></div><div class="lamp-item"><span id="acousticLamp" class="lamp lamp-off" aria-hidden="true"></span><div><strong>Acoustic alarm</strong><p id="acousticAlarmText" class="muted">Off · critical alert</p></div></div></div><div class="control-divider"></div><div class="control-row"><div><strong>Automatic control</strong><p class="muted">Visual on warning, sound on critical</p></div><label class="switch"><input id="autoMode" type="checkbox" checked><span class="switch-track"></span><span class="sr-only">Automatic alarm control</span></label></div><div class="manual-controls"><div class="control-row"><div><strong>Visual override</strong><p class="muted">Manually set the light</p></div><select id="visualOverride" aria-label="Visual alarm override"><option value="auto">Automatic</option><option value="on">On</option><option value="off">Off</option></select></div><div class="control-row"><div><strong>Acoustic override</strong><p class="muted">Manually set the siren</p></div><select id="acousticOverride" aria-label="Acoustic alarm override"><option value="auto">Automatic</option><option value="on">On</option><option value="off">Off</option></select></div></div><div class="control-row tone-row"><div><strong>Alert tone on this device</strong><p class="muted">Optional browser sound for this screen</p></div><label class="switch"><input id="deviceTone" type="checkbox"><span class="switch-track"></span><span class="sr-only">Alert tone on this device</span></label></div><p id="alarmNotice" class="helper-text" aria-live="polite">Alarm outputs are controlled by the connected device when telemetry is online.</p></section>
       <section class="card span-6" aria-labelledby="eventsTitle"><div class="card-heading"><div><p class="eyebrow">System log</p><h2 id="eventsTitle">Recent events</h2></div><button id="clearEvents" class="button button-quiet">Clear</button></div><ol id="eventList" class="event-list" aria-live="polite"><li class="event-item"><span class="event-mark event-info"></span><div><strong>Dashboard started</strong><p>Showing demo telemetry until a device connects.</p></div><time>Now</time></li></ol><div class="system-footer"><span class="system-dot"></span><span id="systemMessage">System ready</span><span class="muted" id="uptimeLabel">Waiting for telemetry</span></div></section>
     </div>
-    <footer class="page-footer"><span>A.R.M.O.R. BOT <span class="muted">· Flood monitoring</span></span><span>Monitor readings before making field decisions.</span></footer>
+    <footer class="page-footer"><span><strong>A.R.M.O.R. BOT 2.0</strong> <span class="muted">· Cabarroguis, Quirino</span></span><span>Monitor readings before making field decisions.</span></footer>
   </main>
   <script src="script.js" defer></script>
 </body>
