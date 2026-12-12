@@ -14,12 +14,17 @@
  */
 'use strict';
 const express = require('express');
+const helmet = require('helmet');
+const { rateLimit } = require('express-rate-limit');
 const http = require('http');
 const https = require('https');
 const { URL } = require('url');
 const path = require('path');
 const app = express();
 const server = http.createServer(app);
+app.set('trust proxy', 1);
+app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://www.gstatic.com'], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https:'], fontSrc: ["'self'", 'data:'], connectSrc: ["'self'", 'https://*.googleapis.com', 'https://*.firebaseio.com', 'wss://*.firebaseio.com', 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com'], frameSrc: ['https://*.firebaseapp.com', 'https://*.google.com', 'https://www.recaptcha.net'], objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"] }}, crossOriginEmbedderPolicy: false, referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, hsts: { maxAge: 31536000, includeSubDomains: true, preload: true } }));
+const telemetryLimiter = rateLimit({ windowMs: 60000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false, message: { ok: false, error: 'Too many telemetry requests. Try again shortly.' } });
 const PORT = Number(process.env.PORT || 3000);
 const API_KEY = process.env.API_KEY || '';
 const CAMERA_URL = process.env.CAMERA_URL || '';
@@ -70,9 +75,9 @@ function demoTelemetry() {
 function isDeviceOnline() { return Boolean(latest && Date.now() - lastDeviceAt < 6000); }
 function currentFrame() { const demo = !isDeviceOnline(); const telemetry = demo ? demoTelemetry() : latest; const status = statusFor(telemetry); return { type: 'telemetry', demo, status, telemetry, alarm: alarmFor(status), serverTime: new Date().toISOString() }; }
 function publish() { const frame = currentFrame(); const data = `data: ${JSON.stringify(frame)}\n\n`; for (const res of clients) { try { res.write(data); } catch { clients.delete(res); } } }
-function requireApiKey(req, res, next) { if (API_KEY && req.get('x-api-key') !== API_KEY) return res.status(401).json({ ok: false, error: 'Unauthorized: send the configured x-api-key header.' }); next(); }
+function requireApiKey(req, res, next) { const required = Boolean(API_KEY) || process.env.NODE_ENV === 'production'; if (required && (!API_KEY || req.get('x-api-key') !== API_KEY)) return res.status(401).json({ ok: false, error: 'Unauthorized: device API key is missing or invalid.' }); next(); }
 app.get('/api/health', (req, res) => res.json({ ok: true, deviceOnline: isDeviceOnline(), demo: !isDeviceOnline(), clients: clients.size, cameraConfigured: Boolean(CAMERA_URL), serverTime: new Date().toISOString() }));
-app.post('/api/telemetry', requireApiKey, (req, res) => {
+app.post('/api/telemetry', telemetryLimiter, requireApiKey, (req, res) => {
   if (!req.is('application/json')) return res.status(415).json({ ok: false, error: 'Send telemetry as application/json.' });
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return res.status(400).json({ ok: false, error: 'The request body must be a JSON object.' });
   latest = normalizePayload(req.body); lastDeviceAt = Date.now(); const status = statusFor(latest); const alarm = alarmFor(status); publish();
@@ -112,7 +117,7 @@ self.addEventListener('activate',event=>{event.waitUntil(caches.keys().then(keys
 self.addEventListener('fetch',event=>{const request=event.request;const url=new URL(request.url);if(request.method!=='GET'||url.origin!==self.location.origin||url.pathname.startsWith('/api/'))return;
 /* network first, so a new version always wins; the cache is only for offline use */
 event.respondWith(fetch(request,{cache:'no-cache'}).then(response=>{if(response.ok&&(isShell(url.pathname))){const copy=response.clone();caches.open(CACHE).then(cache=>cache.put(request,copy))}return response}).catch(()=>caches.match(request).then(cached=>cached||caches.match('/'))))});`); });
-app.use((req, res, next) => { if (['/server.js', '/package.json', '/package-lock.json'].includes(req.path)) return res.status(404).type('text/plain').send('Not found'); next(); });
+app.use((req, res, next) => { if (['/server.js', '/package.json', '/package-lock.json', '/firebase.json', '/firestore.rules', '/FIREBASE_SETUP.md'].includes(req.path)) return res.status(404).type('text/plain').send('Not found'); next(); });
 app.use(express.static(ROOT, { index: 'index.html', dotfiles: 'deny', etag: true, maxAge: 0, setHeaders: res => res.setHeader('Cache-Control', 'no-cache') }));
 app.get('*', (req, res) => res.sendFile(path.join(ROOT, 'index.html')));
 app.use((err, req, res, next) => { if (err && err.type === 'entity.parse.failed') return res.status(400).json({ ok: false, error: 'Invalid JSON. Check the ESP32 request body.' }); console.error(err); if (!res.headersSent) res.status(500).json({ ok: false, error: 'Unexpected server error.' }); });
