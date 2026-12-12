@@ -45,7 +45,6 @@ app.disable('x-powered-by');
 app.use(express.json({ limit: '128kb', strict: true }));
 let latest = null;
 let lastDeviceAt = 0;
-let demoCounter = 0;
 const clients = new Set();
 const MAX_DEPTH_M = 8;
 function num(value, fallback = 0) { const n = Number(value); return Number.isFinite(n) ? n : fallback; }
@@ -76,16 +75,16 @@ function normalizePayload(payload) {
     camera: { online: bool(camera.online ?? camera.connected) }
   };
 }
-function demoTelemetry() {
-  demoCounter++;
-  const sec = Date.now() / 1000;
-  return { stationId: 'ARMOR-01', timestamp: new Date().toISOString(), water: { depthM: Number(Math.max(.35, Math.min(2.65, 1.42 + Math.sin(sec / 23) * .45 + Math.sin(sec / 8) * .08)).toFixed(2)), lowWet: true, mediumWet: false, highWet: false }, power: { batteryPercent: Math.round(86 + Math.sin(sec / 70) * 3), batteryVoltage: 13.2, solarWatts: Math.round(Math.max(0, 40 + Math.sin(sec / 12) * 17)), chargeState: 'bulk' }, stability: { pitchDeg: Number((1.2 + Math.sin(sec / 4) * 1.3).toFixed(1)), rollDeg: Number((-0.8 + Math.cos(sec / 5) * 1.1).toFixed(1)) }, waterQuality: { ph: Number((7.2 + Math.sin(sec / 19) * .15).toFixed(1)), dissolvedOxygenMgL: Number((7.4 + Math.sin(sec / 17) * .5).toFixed(1)), turbidityNtu: Math.round(Math.max(2, 12 + 1.42 * 14 + Math.sin(sec / 9) * 6)) }, gps: { latitude: Number((16.558 + Math.sin(sec / 60) * .0002).toFixed(6)), longitude: Number((121.3 + Math.cos(sec / 60) * .0002).toFixed(6)), satellites: 9, rssiDbm: -78, snrDb: 8.4, radio: 'LoRa 915 MHz' }, camera: { online: Boolean(CAMERA_URL) } };
-}
 function isDeviceOnline() { return Boolean(latest && Date.now() - lastDeviceAt < 6000); }
-function currentFrame() { const demo = !isDeviceOnline(); const telemetry = demo ? demoTelemetry() : latest; const status = statusFor(telemetry); return { type: 'telemetry', demo, status, telemetry, alarm: alarmFor(status), serverTime: new Date().toISOString() }; }
+function currentFrame() {
+  if (!isDeviceOnline()) return { type: 'status', demo: false, deviceOnline: false, serverTime: new Date().toISOString() };
+  const telemetry = latest;
+  const status = statusFor(telemetry);
+  return { type: 'telemetry', demo: false, deviceOnline: true, status, telemetry, alarm: alarmFor(status), serverTime: new Date().toISOString() };
+}
 function publish() { const frame = currentFrame(); const data = `data: ${JSON.stringify(frame)}\n\n`; for (const res of clients) { try { res.write(data); } catch { clients.delete(res); } } }
 function requireApiKey(req, res, next) { const required = Boolean(API_KEY) || process.env.NODE_ENV === 'production'; if (required && (!API_KEY || req.get('x-api-key') !== API_KEY)) return res.status(401).json({ ok: false, error: 'Unauthorized: device API key is missing or invalid.' }); next(); }
-app.get('/api/health', (req, res) => res.json({ ok: true, deviceOnline: isDeviceOnline(), demo: !isDeviceOnline(), clients: clients.size, cameraConfigured: Boolean(CAMERA_URL), serverTime: new Date().toISOString() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, deviceOnline: isDeviceOnline(), demo: false, waitingForDevice: !isDeviceOnline(), clients: clients.size, cameraConfigured: Boolean(CAMERA_URL), serverTime: new Date().toISOString() }));
 app.post('/api/telemetry', telemetryLimiter, requireApiKey, (req, res) => {
   if (!req.is('application/json')) return res.status(415).json({ ok: false, error: 'Send telemetry as application/json.' });
   if (!req.body || typeof req.body !== 'object' || Array.isArray(req.body)) return res.status(400).json({ ok: false, error: 'The request body must be a JSON object.' });
