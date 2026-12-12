@@ -14,8 +14,6 @@
  */
 'use strict';
 const express = require('express');
-const helmet = require('helmet');
-const { rateLimit } = require('express-rate-limit');
 const http = require('http');
 const https = require('https');
 const { URL } = require('url');
@@ -23,14 +21,25 @@ const path = require('path');
 const app = express();
 const server = http.createServer(app);
 app.set('trust proxy', 1);
-app.use(helmet({ contentSecurityPolicy: { directives: { defaultSrc: ["'self'"], scriptSrc: ["'self'", 'https://www.gstatic.com', 'https://www.google.com', 'https://www.recaptcha.net'], styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https:'], fontSrc: ["'self'", 'data:'], connectSrc: ["'self'", 'https://*.googleapis.com', 'https://*.firebaseio.com', 'wss://*.firebaseio.com', 'https://identitytoolkit.googleapis.com', 'https://securetoken.googleapis.com'], frameSrc: ['https://*.firebaseapp.com', 'https://*.google.com', 'https://www.recaptcha.net'], objectSrc: ["'none'"], baseUri: ["'self'"], formAction: ["'self'"], frameAncestors: ["'none'"] }}, crossOriginEmbedderPolicy: false, referrerPolicy: { policy: 'strict-origin-when-cross-origin' }, hsts: { maxAge: 31536000, includeSubDomains: true, preload: true } }));
-const telemetryLimiter = rateLimit({ windowMs: 60000, limit: 120, standardHeaders: 'draft-7', legacyHeaders: false, message: { ok: false, error: 'Too many telemetry requests. Try again shortly.' } });
-const PORT = Number(process.env.PORT || 3000);
-const API_KEY = process.env.API_KEY || '';
-const CAMERA_URL = process.env.CAMERA_URL || '';
-const CAMERA_USERNAME = process.env.CAMERA_USERNAME || '';
-const CAMERA_PASSWORD = process.env.CAMERA_PASSWORD || '';
-const CAMERA_TIMEOUT_MS = Math.max(1500, Number(process.env.CAMERA_TIMEOUT_MS || 8000));
+app.use((req, res, next) => {
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Content-Security-Policy', "default-src 'self'; script-src 'self' https://www.gstatic.com https://www.google.com https://www.recaptcha.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com wss://*.firebaseio.com https://identitytoolkit.googleapis.com https://securetoken.googleapis.com; frame-src https://*.firebaseapp.com https://*.google.com https://www.recaptcha.net; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'");
+  if (req.secure || req.get('x-forwarded-proto') === 'https') res.setHeader('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
+  next();
+});
+const telemetryHits = new Map();
+function telemetryLimiter(req, res, next) {
+  const now = Date.now(), key = req.ip;
+  const hit = telemetryHits.get(key);
+  if (!hit || now - hit.start >= 60000) telemetryHits.set(key, { start: now, count: 1 });
+  else if (hit.count >= 120) return res.status(429).json({ ok: false, error: 'Too many telemetry requests. Try again shortly.' });
+  else hit.count++;
+  if (telemetryHits.size > 10000) for (const [ip, value] of telemetryHits) if (now - value.start >= 60000) telemetryHits.delete(ip);
+  next();
+}
 const ROOT = __dirname;
 app.disable('x-powered-by');
 app.use(express.json({ limit: '128kb', strict: true }));
