@@ -395,3 +395,5 @@ h1,h2,h3,.metric-number,.status-value strong,.gauge-center strong,.reading-main 
 }
 .gauge-center{text-shadow:0 1px 10px var(--surface)}
 .radio-chip{background:var(--surface-2);color:var(--muted)}
+
+.account-nav{white-space:nowrap;text-decoration:none}.hero-account-link{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:22px}.hero-account-link>span{max-width:380px;color:#e1edf2;font-size:14px}.page-footer a{color:var(--cyan);text-decoration:none}.page-footer a:hover{text-decoration:underline}@media(max-width:600px){.hero-account-link{align-items:flex-start;flex-direction:column}.account-nav{font-size:13px;padding:8px 10px}}
