@@ -47,8 +47,10 @@ let latest = null;
 let lastDeviceAt = 0;
 const clients = new Set();
 const MAX_DEPTH_M = 8;
-function num(value, fallback = 0) { const n = Number(value); return Number.isFinite(n) ? n : fallback; }
+function num(value, fallback = null) { if (value === null || value === undefined || value === '') return fallback; const n = Number(value); return Number.isFinite(n) ? n : fallback; }
+function bounded(value, min, max) { const n = num(value, null); return n === null ? null : Math.max(min, Math.min(max, n)); }
 function bool(value) { return value === true || value === 1 || value === 'true'; }
+function boolOrNull(value) { return value === null || value === undefined ? null : bool(value); }
 function statusFor(t) {
   const w = t.water || {};
   if (num(w.depthM) >= MAX_DEPTH_M * .7 || bool(w.highWet)) return 'critical';
@@ -64,14 +66,41 @@ function normalizePayload(payload) {
   const waterQuality = src.waterQuality || src.quality || {};
   const gps = src.gps || src.location || {};
   const camera = src.camera || {};
+  const first = (obj, keys) => { for (const key of keys) if (obj[key] !== undefined && obj[key] !== null) return obj[key]; return null; };
+  const charge = first(power, ['chargeState','mpptState','state']);
+  const radio = first(gps, ['radio','link']);
   return {
     stationId: String(src.stationId || src.deviceId || src.id || 'ARMOR-01').slice(0, 80),
     timestamp: src.timestamp || new Date().toISOString(),
-    water: { depthM: Math.max(0, Math.min(MAX_DEPTH_M, num(water.depthM ?? water.depth_m ?? water.depth ?? water.waterDepthM))), lowWet: bool(water.lowWet ?? water.low ?? water.lowSensorWet), mediumWet: bool(water.mediumWet ?? water.medium ?? water.mediumSensorWet), highWet: bool(water.highWet ?? water.high ?? water.highSensorWet) },
-    power: { batteryPercent: Math.max(0, Math.min(100, num(power.batteryPercent ?? power.batteryPct ?? power.soc))), batteryVoltage: Math.max(0, num(power.batteryVoltage ?? power.voltageV ?? power.voltage)), solarWatts: Math.max(0, num(power.solarWatts ?? power.solarPowerW ?? power.solarW)), chargeState: String(power.chargeState || power.mpptState || power.state || 'idle').toLowerCase() },
-    stability: { pitchDeg: Math.max(-90, Math.min(90, num(stability.pitchDeg ?? stability.pitch ?? stability.pitchDegrees))), rollDeg: Math.max(-90, Math.min(90, num(stability.rollDeg ?? stability.roll ?? stability.rollDegrees))) },
-    waterQuality: { ph: Math.max(0, Math.min(14, num(waterQuality.ph ?? waterQuality.pH, 7))), dissolvedOxygenMgL: Math.max(0, num(waterQuality.dissolvedOxygenMgL ?? waterQuality.dissolvedOxygen ?? waterQuality.doMgL ?? waterQuality.do, 7)), turbidityNtu: Math.max(0, num(waterQuality.turbidityNtu ?? waterQuality.turbidity ?? waterQuality.ntu, 0)) },
-    gps: { latitude: Math.max(-90, Math.min(90, num(gps.latitude ?? gps.lat))), longitude: Math.max(-180, Math.min(180, num(gps.longitude ?? gps.lon ?? gps.lng))), satellites: Math.max(0, Math.min(99, num(gps.satellites ?? gps.satelliteCount ?? gps.sats))), rssiDbm: Math.max(-200, Math.min(0, num(gps.rssiDbm ?? gps.rssi, -120))), snrDb: Math.max(-50, Math.min(50, num(gps.snrDb ?? gps.snr))), radio: String(gps.radio || gps.link || 'LoRa 915 MHz').slice(0, 80) },
+    water: {
+      depthM: bounded(first(water, ['depthM','depth_m','depth','waterDepthM']), 0, MAX_DEPTH_M),
+      lowWet: boolOrNull(first(water, ['lowWet','low','lowSensorWet'])),
+      mediumWet: boolOrNull(first(water, ['mediumWet','medium','mediumSensorWet'])),
+      highWet: boolOrNull(first(water, ['highWet','high','highSensorWet']))
+    },
+    power: {
+      batteryPercent: bounded(first(power, ['batteryPercent','batteryPct','soc']), 0, 100),
+      batteryVoltage: bounded(first(power, ['batteryVoltage','voltageV','voltage']), 0, 100),
+      solarWatts: bounded(first(power, ['solarWatts','solarPowerW','solarW']), 0, 10000),
+      chargeState: charge == null ? null : String(charge).toLowerCase()
+    },
+    stability: {
+      pitchDeg: bounded(first(stability, ['pitchDeg','pitch','pitchDegrees']), -90, 90),
+      rollDeg: bounded(first(stability, ['rollDeg','roll','rollDegrees']), -90, 90)
+    },
+    waterQuality: {
+      ph: bounded(first(waterQuality, ['ph','pH']), 0, 14),
+      dissolvedOxygenMgL: bounded(first(waterQuality, ['dissolvedOxygenMgL','dissolvedOxygen','doMgL','do']), 0, 30),
+      turbidityNtu: bounded(first(waterQuality, ['turbidityNtu','turbidity','ntu']), 0, 4000)
+    },
+    gps: {
+      latitude: bounded(first(gps, ['latitude','lat']), -90, 90),
+      longitude: bounded(first(gps, ['longitude','lon','lng']), -180, 180),
+      satellites: bounded(first(gps, ['satellites','satelliteCount','sats']), 0, 99),
+      rssiDbm: bounded(first(gps, ['rssiDbm','rssi']), -200, 0),
+      snrDb: bounded(first(gps, ['snrDb','snr']), -50, 50),
+      radio: radio == null ? null : String(radio).slice(0, 80)
+    },
     camera: { online: bool(camera.online ?? camera.connected) }
   };
 }
