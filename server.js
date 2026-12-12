@@ -53,11 +53,14 @@ function bool(value) { return value === true || value === 1 || value === 'true';
 function boolOrNull(value) { return value === null || value === undefined ? null : bool(value); }
 function statusFor(t) {
   const w = t.water || {};
-  if (num(w.depthM) >= MAX_DEPTH_M * .7 || bool(w.highWet)) return 'critical';
-  if (num(w.depthM) >= MAX_DEPTH_M * .4 || bool(w.mediumWet)) return 'warning';
+  const hasDepth = w.depthM !== null && w.depthM !== undefined;
+  const hasFloat = [w.lowWet, w.mediumWet, w.highWet].some(value => value !== null && value !== undefined);
+  if (!hasDepth && !hasFloat) return 'waiting';
+  if ((hasDepth && num(w.depthM) >= MAX_DEPTH_M * .7) || bool(w.highWet)) return 'critical';
+  if ((hasDepth && num(w.depthM) >= MAX_DEPTH_M * .4) || bool(w.mediumWet)) return 'warning';
   return 'normal';
 }
-function alarmFor(status) { return { visual: status !== 'normal', acoustic: status === 'critical' }; }
+function alarmFor(status) { return { visual: status !== 'normal' && status !== 'waiting', acoustic: status === 'critical' }; }
 function normalizePayload(payload) {
   const src = payload && payload.telemetry && typeof payload.telemetry === 'object' ? payload.telemetry : payload;
   const water = src.water || src.waterLevel || src.sensors || {};
