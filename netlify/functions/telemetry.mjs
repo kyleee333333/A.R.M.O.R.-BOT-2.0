@@ -1,6 +1,5 @@
 import { getStore } from "@netlify/blobs";
 
-const store = getStore({ name: "armor-bot-telemetry", consistency: "strong" });
 const KEY = "latest";
 const ONLINE_WINDOW_MS = 10000;
 
@@ -82,6 +81,8 @@ function statusFor(telemetry) {
 }
 
 export default async (request) => {
+  // Initialize Blobs inside the function so Netlify runtime credentials are available.
+  const store = getStore({ name: "armor-bot-telemetry", consistency: "strong" });
   if (request.method === "GET") {
     try {
       const saved = await store.get(KEY, { type: "json", consistency: "strong" });
