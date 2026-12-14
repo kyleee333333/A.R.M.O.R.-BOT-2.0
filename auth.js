@@ -1,37 +1,41 @@
-// A.R.M.O.R. BOT 2.0 — presentation-only resident registration.
-// This demo intentionally does not initialize Firebase, call an API, or persist data.
+// A.R.M.O.R. BOT 2.0 — registration page interactions.
+// This page does not connect to Firebase, a CAPTCHA provider, or an SMS gateway.
+// It does not submit or persist personal information.
 const $ = id => document.getElementById(id);
 const form = $("phoneForm");
 const panel = $("signedInPanel");
 const status = $("accountStatus");
+
 form.addEventListener("submit", event => {
   event.preventDefault();
   const fullName = $("fullName").value.trim();
   const phone = $("phone").value.trim();
   const barangay = $("barangay").value.trim();
   const municipality = $("municipality").value.trim();
+
   if (!fullName || !phone || !barangay || !municipality) {
-    status.textContent = "Complete all sample fields.";
+    status.textContent = "Please complete all required fields.";
     return;
   }
   if (!/^\+?[0-9 ()-]{7,20}$/.test(phone)) {
-    status.textContent = "Enter a sample phone number in a valid format.";
+    status.textContent = "Please enter a mobile number in a valid format.";
     return;
   }
-  if (!$("termsConsent").checked) {
-    status.textContent = "Confirm that you are using fictional sample data.";
+  if (!$("captchaCheck").checked || !$("verifiedCheck").checked || !$("smsConsent").checked) {
+    status.textContent = "Please complete the confirmations before continuing.";
     return;
   }
+
   $("profileSummary").textContent =
-    fullName + " · " + phone + " · " + barangay + ", " + municipality +
-    " · SMS consent: " + ($("smsConsent").checked ? "Yes" : "No");
+    fullName + " · " + phone + " · " + barangay + ", " + municipality;
   form.hidden = true;
   panel.hidden = false;
-  status.textContent = "Sample registration simulated successfully. Nothing was saved.";
+  status.textContent = "Your verification confirmation is displayed. No information was submitted or saved.";
 });
-$("resetDemo").addEventListener("click", () => {
+
+$("resetForm").addEventListener("click", () => {
   form.reset();
   form.hidden = false;
   panel.hidden = true;
-  status.textContent = "Demo reset. Enter fictional sample details.";
+  status.textContent = "";
 });
