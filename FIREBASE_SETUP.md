@@ -23,3 +23,7 @@ Registration stores each verified number and optional SMS consent in a private F
 
 ## Before public launch
 Replace the DPO, official privacy email, responsible organization, and effective-date placeholders. Have the responsible organization review the privacy notice, retention/deletion process, and data-subject request process. Confirm alert authorization, frequency, opt-out method, and possible carrier charges.
+
+
+## Staff console
+See [STAFF_SMS_SETUP.md](STAFF_SMS_SETUP.md) for the multi-staff console, Firebase Admin SDK setup, owner UID bootstrap, and SMS draft workflow. The staff API uses Firebase Admin custom claims; do not grant roles from client-side code. SMS sending remains disabled until a provider is configured server-side.
