@@ -1,3 +1,4 @@
+// ARMOR BOT telemetry deployment update
 import { getStore } from "@netlify/blobs";
 
 const KEY = "latest";
