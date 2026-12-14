@@ -33,6 +33,7 @@ function normalize(payload) {
   const quality = payload.waterQuality || {};
   const gps = payload.gps || {};
   const camera = payload.camera || {};
+  const diagnostics = payload.diagnostics || {};
 
   return {
     stationId: String(payload.stationId || "ARMOR-01").slice(0, 80),
@@ -67,6 +68,15 @@ function normalize(payload) {
       radio: gps.radio == null ? null : String(gps.radio).slice(0, 80),
     },
     camera: { online: camera.online === true },
+    diagnostics: {
+      temperatureC: numberIn(diagnostics.temperatureC, -50, 100),
+      waterDistanceCm: numberIn(diagnostics.waterDistanceCm, 0, 1000),
+      floatSwitchActive: boolOrNull(diagnostics.floatSwitchActive),
+      rainCount: numberIn(diagnostics.rainCount, 0, 1000000000),
+      dissolvedOxygenVoltage: numberIn(diagnostics.dissolvedOxygenVoltage, 0, 5),
+      phVoltage: numberIn(diagnostics.phVoltage, 0, 5),
+      turbidityVoltage: numberIn(diagnostics.turbidityVoltage, 0, 5),
+    },
   };
 }
 
