@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b2545"><meta name="description" content="Authorized A.R.M.O.R. BOT staff console">
+<link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/staff.css">
+<title>Staff Console · A.R.M.O.R. BOT</title>
+</head>
+<body class="staff-page">
+<header class="topbar staff-topbar"><a class="brand" href="/"><strong>A.R.M.O.R. BOT</strong><small>Authorized staff console</small></a><nav><a class="button button-quiet" href="/">Live monitoring</a><a class="button button-quiet" href="/account.html">Community account</a></nav></header>
+<main class="staff-shell">
+<section class="staff-intro"><p class="eyebrow">A.R.M.O.R. BOT 2.0 · Operations</p><h1>Staff <em>console.</em></h1><p>Manage authorized team access and prepare barangay-level flood-warning messages. Subscriber phone numbers are never displayed in this console.</p></section>
+<section id="loginCard" class="staff-card">
+<h2>Staff sign in</h2><p class="muted">Use the verified mobile number already registered with A.R.M.O.R. BOT.</p>
+<div id="setupNotice" class="staff-notice warning">Firebase setup is required before staff sign-in can work.</div>
+<form id="phoneForm"><label for="phone">Mobile number</label><input id="phone" type="tel" autocomplete="tel" placeholder="+639XXXXXXXXX" required><div id="recaptcha-container"></div><button id="sendCode" class="button button-primary" type="submit" disabled>Send verification code</button></form>
+<form id="codeForm" hidden><label for="verificationCode">Verification code</label><input id="verificationCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required><button class="button button-primary" type="submit">Verify and continue</button></form>
+<p id="authStatus" class="staff-status" role="status" aria-live="polite"></p>
+</section>
+<section id="console" hidden>
+<div class="staff-welcome"><div><p class="eyebrow">Authenticated session</p><h2 id="staffName">Staff member</h2><p id="staffMeta" class="muted"></p></div><div class="staff-actions"><span id="roleBadge" class="role-badge">Checking role</span><button id="signOut" class="button button-quiet" type="button">Sign out</button></div></div>
+<div id="accessNotice" class="staff-notice warning" role="status"></div>
+<div id="workspace" hidden>
+<div class="staff-stats"><article class="staff-stat"><span>Opted-in subscribers</span><strong id="subscriberCount">—</strong><small>Count only · no phone numbers shown</small></article><article class="staff-stat"><span>Saved alert drafts</span><strong id="draftCount">0</strong><small>Not sent to anyone</small></article><article class="staff-stat"><span>SMS delivery</span><strong>Not connected</strong><small>Provider setup still required</small></article></div>
+<div class="staff-grid">
+<section class="staff-card"><div class="staff-card-head"><div><p class="eyebrow">Community alerts</p><h2>Prepare a flood-warning message</h2></div><span class="draft-chip">Draft only</span></div>
+<form id="draftForm"><label for="alertTitle">Alert title</label><input id="alertTitle" maxlength="80" placeholder="Example: Flood watch — River level rising" required>
+<div class="staff-two"><div><label for="municipality">Municipality</label><input id="municipality" maxlength="80" placeholder="All municipalities" ></div><div><label for="barangay">Barangay</label><input id="barangay" maxlength="80" placeholder="All barangays"></div></div>
+<label for="alertMessage">Message</label><textarea id="alertMessage" maxlength="480" rows="5" placeholder="Write a clear, factual warning. Include the affected area, observed condition, time, and official instructions." required></textarea><div class="field-foot"><small>Maximum 480 characters. Only opted-in subscribers in the selected area may be targeted after SMS is enabled.</small><span id="charCount">0 / 480</span></div>
+<label class="staff-check"><input id="consentOnly" type="checkbox" checked disabled><span>Only send to people who explicitly opted in to flood-warning SMS.</span></label>
+<button class="button button-primary" type="submit">Save alert draft</button><p id="draftStatus" class="staff-status" role="status"></p></form>
+</section>
+<section class="staff-card"><div class="staff-card-head"><div><p class="eyebrow">Message history</p><h2>Recent activity</h2></div><button id="refreshBtn" class="button button-quiet" type="button">Refresh</button></div><div id="historyList" class="staff-list"><p class="muted">No activity loaded yet.</p></div></section>
+</div>
+<section id="staffManagement" class="staff-card" hidden><div class="staff-card-head"><div><p class="eyebrow">Owner controls</p><h2>Manage staff access</h2></div><span class="owner-chip">Owner only</span></div><p class="muted">Add or change access for an existing verified Firebase account using its Firebase UID. Never share service-account keys.</p><form id="roleForm" class="role-form"><div><label for="targetUid">Firebase user UID</label><input id="targetUid" autocomplete="off" placeholder="Paste the verified user's UID" required></div><div><label for="targetRole">Access role</label><select id="targetRole"><option value="staff">Staff</option><option value="admin">Administrator</option><option value="user">Remove staff access</option></select></div><button class="button button-primary" type="submit">Update access</button></form><p id="roleStatus" class="staff-status" role="status"></p><div id="teamList" class="staff-list"></div></section>
+</div></section>
+<footer class="staff-footer"><span>A.R.M.O.R. BOT 2.0 · Quirino, Philippines</span><span><a href="/privacy.html">Privacy</a> · <a href="/terms.html">Terms</a></span></footer>
+<script type="module" src="/staff.js"></script>
+</body></html>
