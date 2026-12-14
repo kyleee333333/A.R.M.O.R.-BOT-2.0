@@ -1,22 +1,37 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-import { firebaseConfig, firebaseReady } from "/firebase-config.js";
-const $=id=>document.getElementById(id), phoneForm=$("phoneForm"), codeForm=$("codeForm"), profileFields=$("profileFields");
-let mode="signup",confirmation=null,verifier=null,auth=null,db=null,profile=null;
-function say(msg,error=false){$("accountStatus").textContent=msg;$("accountStatus").style.color=error?"var(--red)":"var(--cyan)"}
-function setMode(next){mode=next;$("signupTab").classList.toggle("active",mode==="signup");$("signinTab").classList.toggle("active",mode==="signin");$("signupTab").setAttribute("aria-selected",String(mode==="signup"));$("signinTab").setAttribute("aria-selected",String(mode==="signin"));$("accountHeading").textContent=mode==="signup"?"Register for alerts":"Sign in securely";profileFields.hidden=mode!=="signup";["fullName","barangay","municipality","termsConsent"].forEach(id=>$(id).required=mode==="signup")}
-$("signupTab").addEventListener("click",()=>setMode("signup"));$("signinTab").addEventListener("click",()=>setMode("signin"));
-if(!firebaseReady){$("setupNotice").textContent="Setup needed: add Firebase Web App settings to firebase-config.js and enable Phone sign-in and Cloud Firestore."; $("sendCode").disabled=true}
-else{
-$("setupNotice").textContent="Phone verification is enabled. Your number is not shown on the public dashboard.";$("setupNotice").className="notice notice-ok";$("sendCode").disabled=false;
-const app=initializeApp(firebaseConfig);auth=getAuth(app);db=getFirestore(app);
-function getVerifier(){if(!verifier)verifier=new RecaptchaVerifier(auth,"recaptcha-container",{size:"invisible"});return verifier}
-async function startVerification(){const phone=$("phone").value.trim().replace(/[\s()-]/g,"");if(!/^\+[1-9]\d{7,14}$/.test(phone))throw Error("Use international format, for example +639XXXXXXXXX.");if(mode==="signup"){for(const id of ["fullName","barangay","municipality"])if(!$(id).value.trim())throw Error("Complete your name, barangay, and municipality.");if(!$("termsConsent").checked)throw Error("Agree to the Terms & Conditions and Privacy Policy.");}confirmation=await signInWithPhoneNumber(auth,phone,getVerifier());phoneForm.hidden=true;codeForm.hidden=false;say("Verification code sent. Check your phone.")}
-phoneForm.addEventListener("submit",async e=>{e.preventDefault();$("sendCode").disabled=true;try{await startVerification()}catch(err){say(err.message||"Could not send a code. Check the number and try again.",true);if(verifier){verifier.clear();verifier=null}}finally{$("sendCode").disabled=false}});
-async function saveProfile(user){const ref=doc(db,"profiles",user.uid),snap=await getDoc(ref);if(mode==="signin"&&!snap.exists())throw Error("No account was found for this number. Choose Create account first.");if(mode==="signup"||!snap.exists()){if(!$("termsConsent").checked)throw Error("Accept the current Terms & Conditions and Privacy Policy.");const fullName=$("fullName").value.trim(),barangay=$("barangay").value.trim(),municipality=$("municipality").value.trim();if(!fullName||!barangay||!municipality)throw Error("Complete all profile fields.");await setDoc(ref,{fullName,phoneNumber:user.phoneNumber,barangay,municipality,smsOptIn:$("smsConsent").checked,termsVersion:"2026-12-12",privacyVersion:"2026-12-12",acceptedAt:serverTimestamp(),createdAt:snap.exists()?snap.data().createdAt:serverTimestamp(),updatedAt:serverTimestamp()},{merge:true});profile={fullName,phoneNumber:user.phoneNumber,barangay,municipality,smsOptIn:$("smsConsent").checked}}else profile=snap.data();$("signedInPanel").hidden=false;$("profileSummary").textContent=(profile.fullName||"Account")+" · "+(profile.barangay||"")+", "+(profile.municipality||"")+" · SMS alerts "+(profile.smsOptIn?"enabled":"not enabled");codeForm.hidden=true;phoneForm.hidden=true;say("Your phone number is verified and your account is ready.")}
-codeForm.addEventListener("submit",async e=>{e.preventDefault();try{if(!confirmation)throw Error("Request a verification code first.");const result=await confirmation.confirm($("verificationCode").value.trim());await saveProfile(result.user)}catch(err){say(err.message||"Verification failed. Check the code.",true)}});
-$("resendCode").addEventListener("click",async()=>{try{codeForm.hidden=true;phoneForm.hidden=false;await startVerification()}catch(err){say(err.message||"Could not resend the code.",true)}});
-$("signOut").addEventListener("click",async()=>{await signOut(auth);profile=null;confirmation=null;$("signedInPanel").hidden=true;phoneForm.hidden=false;codeForm.hidden=true;$("phone").value="";say("You have signed out.")});
-onAuthStateChanged(auth,async user=>{if(!user)return;try{const snap=await getDoc(doc(db,"profiles",user.uid));if(snap.exists()){profile=snap.data();$("signedInPanel").hidden=false;phoneForm.hidden=true;codeForm.hidden=true;$("profileSummary").textContent=(profile.fullName||"Account")+" · "+(profile.barangay||"")+", "+(profile.municipality||"")+" · SMS alerts "+(profile.smsOptIn?"enabled":"not enabled");say("You are signed in.")}}catch{say("Could not load your private profile. Check Firestore rules.",true)}})
-}
+// A.R.M.O.R. BOT 2.0 — presentation-only resident registration.
+// This demo intentionally does not initialize Firebase, call an API, or persist data.
+const $ = id => document.getElementById(id);
+const form = $("phoneForm");
+const panel = $("signedInPanel");
+const status = $("accountStatus");
+form.addEventListener("submit", event => {
+  event.preventDefault();
+  const fullName = $("fullName").value.trim();
+  const phone = $("phone").value.trim();
+  const barangay = $("barangay").value.trim();
+  const municipality = $("municipality").value.trim();
+  if (!fullName || !phone || !barangay || !municipality) {
+    status.textContent = "Complete all sample fields.";
+    return;
+  }
+  if (!/^\+?[0-9 ()-]{7,20}$/.test(phone)) {
+    status.textContent = "Enter a sample phone number in a valid format.";
+    return;
+  }
+  if (!$("termsConsent").checked) {
+    status.textContent = "Confirm that you are using fictional sample data.";
+    return;
+  }
+  $("profileSummary").textContent =
+    fullName + " · " + phone + " · " + barangay + ", " + municipality +
+    " · SMS consent: " + ($("smsConsent").checked ? "Yes" : "No");
+  form.hidden = true;
+  panel.hidden = false;
+  status.textContent = "Sample registration simulated successfully. Nothing was saved.";
+});
+$("resetDemo").addEventListener("click", () => {
+  form.reset();
+  form.hidden = false;
+  panel.hidden = true;
+  status.textContent = "Demo reset. Enter fictional sample details.";
+});
