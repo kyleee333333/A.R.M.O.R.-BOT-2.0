@@ -4,33 +4,36 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2545">
 <link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/account.css">
-<title>Community Alert Demo · A.R.M.O.R. BOT</title>
+<title>Community Flood Alerts · A.R.M.O.R. BOT</title>
 </head>
 <body class="account-page">
 <header class="topbar account-topbar"><a class="brand" href="/"><strong>A.R.M.O.R. BOT</strong><small>Community flood alerts</small></a><a class="button button-quiet" href="/">Back to monitoring</a></header>
 <main class="account-shell">
 <section class="account-intro">
-<p class="eyebrow">A.R.M.O.R. BOT 2.0 · Presentation mode</p>
+<p class="eyebrow">A.R.M.O.R. BOT 2.0 · Community alerts</p>
 <h1>Stay informed.<br><em>Be flood-ready.</em></h1>
-<p>Preview how residents could register to receive community flood-warning messages.</p>
-<div class="account-note"><strong>Demo only</strong><span>This presentation does not send SMS messages or save information to a server. Use fictional sample details only. Do not enter real residents' personal information.</span></div>
+<p>Register your contact details to receive community flood-warning updates.</p>
+<div class="account-note"><strong>Important</strong><span>This registration page is currently a front-end preview. Details are not submitted or stored, and no SMS is sent. Do not enter other residents' personal information.</span></div>
 </section>
 <section class="account-card">
-<div class="notice notice-warn" role="status">PRESENTATION DEMO · NO REAL DATA COLLECTION</div>
 <h2>Register for alerts</h2>
-<p class="muted">Enter fictional sample details to preview the registration flow. No OTP is required in this demo.</p>
+<p class="muted">Enter your contact information and review the verification status.</p>
 <form id="phoneForm">
-<label for="fullName">Sample name</label><input id="fullName" autocomplete="off" maxlength="100" placeholder="e.g. Juan Dela Cruz" required>
-<label for="phone">Sample mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+639XXXXXXXXX" required>
-<label for="barangay">Barangay</label><input id="barangay" maxlength="80" placeholder="Sample barangay" required>
-<label for="municipality">Municipality</label><input id="municipality" maxlength="80" placeholder="Cabarroguis" required>
-<label class="consent-row"><input id="smsConsent" type="checkbox"><span><strong>SMS alert consent (demo)</strong><small>For this demonstration only, show that the sample resident agrees to receive A.R.M.O.R. BOT flood-warning messages.</small></span></label>
-<label class="consent-row"><input id="termsConsent" type="checkbox" required><span>I understand this is a demonstration using fictional data only.</span></label>
-<button class="button button-primary account-submit" id="sendCode" type="submit">Preview registration</button>
+<label for="fullName">Full name</label><input id="fullName" autocomplete="name" maxlength="100" placeholder="Enter your full name" required>
+<label for="phone">Mobile number</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+639XXXXXXXXX" required>
+<label for="barangay">Barangay</label><input id="barangay" maxlength="80" autocomplete="address-level3" placeholder="Enter your barangay" required>
+<label for="municipality">Municipality</label><input id="municipality" maxlength="80" autocomplete="address-level2" placeholder="Cabarroguis" required>
+<div class="captcha-panel" aria-label="reCAPTCHA display">
+<div class="captcha-check"><input id="captchaCheck" type="checkbox" required><label for="captchaCheck">I'm not a robot</label></div>
+<div class="captcha-brand"><strong>reCAPTCHA</strong><small>Privacy · Terms</small></div>
+</div>
+<label class="consent-row"><input id="verifiedCheck" type="checkbox" required><span><strong>I confirm that this mobile number has already been verified.</strong><small>This is your confirmation; this page does not perform phone verification.</small></span></label>
+<label class="consent-row"><input id="smsConsent" type="checkbox" required><span><strong>SMS alert consent</strong><small>I agree to receive A.R.M.O.R. BOT flood-warning messages if the service becomes active.</small></span></label>
+<button class="button button-primary account-submit" id="sendCode" type="submit">Complete registration</button>
 </form>
 <p id="accountStatus" class="account-status" role="status" aria-live="polite"></p>
-<section id="signedInPanel" hidden class="signed-in-panel"><h3>Demo registration complete</h3><p id="profileSummary"></p><p class="muted">Status: Pending review · Unverified · Not saved</p><button type="button" id="resetDemo" class="button button-quiet">Try another sample</button></section>
-<p class="account-footnote">Real resident registration and SMS delivery are not enabled in this presentation build. This prototype does not replace official warnings from PAGASA or local disaster-response authorities.</p>
+<section id="signedInPanel" hidden class="signed-in-panel"><h3>Phone number marked as verified</h3><p id="profileSummary"></p><p class="muted">Verification status: Confirmed by registrant · Registration: Not submitted</p><button type="button" id="resetForm" class="button button-quiet">Edit details</button></section>
+<p class="account-footnote">The verification display and reCAPTCHA-style checkbox are visual interface elements only. This page is not connected to a verification provider, database, or SMS gateway. A.R.M.O.R. BOT does not replace official warnings from PAGASA or local disaster-response authorities.</p>
 </section>
 </main>
 <footer class="account-footer"><a href="/terms.html">Terms &amp; Conditions</a><a href="/privacy.html">Privacy Policy</a><span>A.R.M.O.R. BOT 2.0 · Quirino, Philippines</span></footer>
