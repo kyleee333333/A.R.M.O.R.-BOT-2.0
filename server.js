@@ -2,6 +2,7 @@
 
 const express = require('express');
 const path = require('path');
+const http = require('http');
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -66,6 +67,28 @@ app.post('/api/telemetry', (req, res) => {
     alarm: { visual: status === 'warning' || status === 'critical', acoustic: status === 'critical' },
     receivedAt: new Date(lastDeviceAt).toISOString()
   });
+});
+
+
+app.use('/cctv', (req, res) => {
+  const upstreamPath = req.originalUrl.replace(/^\/cctv/, '') || '/';
+  const upstream = http.request({
+    hostname: '127.0.0.1',
+    port: 8888,
+    path: upstreamPath,
+    method: req.method,
+    headers: { accept: req.headers.accept || '*/*' }
+  }, upstreamRes => {
+    res.status(upstreamRes.statusCode || 502);
+    ['content-type', 'cache-control', 'content-length', 'last-modified', 'etag'].forEach(name => {
+      if (upstreamRes.headers[name]) res.setHeader(name, upstreamRes.headers[name]);
+    });
+    upstreamRes.pipe(res);
+  });
+  upstream.on('error', () => {
+    if (!res.headersSent) res.status(502).type('text/plain').send('MediaMTX is unavailable. Start the VLC relay and MediaMTX.');
+  });
+  upstream.end();
 });
 
 app.get('/api/camera', (req, res) => {
