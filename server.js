@@ -78,7 +78,8 @@ app.use(express.static(ROOT, {
   setHeaders: res => res.setHeader('Cache-Control', 'no-cache')
 }));
 
-app.get('*', (req, res) => {
+app.use((req, res, next) => {
+  if (req.method !== 'GET') return next();
   res.sendFile(path.join(ROOT, 'index.html'));
 });
 
@@ -87,7 +88,10 @@ app.listen(PORT, '0.0.0.0', () => {
   console.log('A.R.M.O.R. BOT 2.0 LOCAL SERVER');
   console.log('================================');
   console.log('Dashboard: http://localhost:' + PORT);
-  console.log('Network:   http://10.94.216.191:' + PORT);
+  const os = require('os');
+  const interfaces = os.networkInterfaces();
+  const lanAddress = Object.values(interfaces).flat().find(info => info && info.family === 'IPv4' && !info.internal)?.address;
+  console.log('Network:   ' + (lanAddress ? 'http://' + lanAddress + ':' + PORT : 'LAN address unavailable'));
   console.log('ESP32 POST endpoint: /api/telemetry');
   console.log('No cloud service or API key required on your local Wi-Fi.');
 });
