@@ -1,7 +1,7 @@
 (() => {
   'use strict';
   const $ = (id) => document.getElementById(id);
-  const state = { telemetry: null, demo: false, history: [], positions: [], events: [], source: null, lastEventStatus: '', audioContext: null, toneOscillator: null, installPrompt: null, cameraRetryTimer: null };
+  const state = { telemetry: null, demo: false, history: [], positions: [], events: [], source: null, lastEventStatus: '', audioContext: null, toneOscillator: null, installPrompt: null, cameraRetryTimer: null, cameraHls: null };
   const clamp = (n, min, max) => n === null || n === undefined || n === '' ? null : Math.max(min, Math.min(max, Number(n) || 0));
   const fmt = (n, digits = 1) => n === null || n === undefined || n === '' ? '—' : Number(n).toFixed(digits);
   const nowTime = () => new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -34,7 +34,7 @@
     const ph=t.waterQuality.ph;$('phValue').textContent=fmt(ph,1);$('phMeter').setAttribute('aria-valuenow',ph??0);$('phMarker').style.left=((ph??0)/14*100)+'%';const phOk=ph!=null&&ph>=6.5&&ph<=8.5;$('phState').textContent=ph==null?'Waiting':phOk?'In safe range':ph<6.5?'Below safe range':'Above safe range';$('phState').className='state-chip '+(ph==null?'':phOk?'state-good':'state-warning');
     const dox=t.waterQuality.dissolvedOxygenMgL;$('doValue').textContent=fmt(dox,1);const doBand=dox==null?'Waiting':dox<3?'Low':dox<5?'Fair':'Good';$('doState').textContent=doBand;$('doState').className='state-chip '+(doBand==='Good'?'state-good':doBand==='Fair'?'state-warning':doBand==='Low'?'state-bad':'');$('doMarker').style.left=(clamp((dox??0)/12,0,1)*100)+'%';const ntu=t.waterQuality.turbidityNtu;$('turbValue').textContent=ntu==null?'—':Math.round(ntu).toLocaleString();const turbBand=ntu==null?'Waiting':ntu<25?'Clear':ntu<100?'Murky':'Very muddy';$('turbState').textContent=turbBand;$('turbState').className='state-chip '+(turbBand==='Clear'?'state-good':turbBand==='Murky'?'state-warning':turbBand==='Very muddy'?'state-bad':'');$('turbMarker').style.left=(clamp((ntu??0)/200,0,1)*100)+'%';
     const g=t.gps;$('latitude').textContent=g.latitude==null?'—':Math.abs(g.latitude).toFixed(5)+'° '+(g.latitude>=0?'N':'S');$('longitude').textContent=g.longitude==null?'—':Math.abs(g.longitude).toFixed(5)+'° '+(g.longitude>=0?'E':'W');$('satellites').textContent=g.satellites==null?'—':Math.round(g.satellites);$('rssi').textContent=g.rssiDbm==null?'—':Math.round(g.rssiDbm)+' dBm';$('snr').textContent=g.snrDb==null?'—':fmt(g.snrDb,1)+' dB';if(g.latitude!=null&&g.longitude!=null){$('mapLink').href=`https://www.openstreetmap.org/?mlat=${g.latitude}&mlon=${g.longitude}#map=16/${g.latitude}/${g.longitude}`;$('mapLink').removeAttribute('aria-disabled');state.positions.push([g.latitude,g.longitude]);state.positions=state.positions.slice(-10);renderTrail();$('gpsAge').textContent='Just now';}else{$('mapLink').href='https://www.openstreetmap.org/';$('mapLink').setAttribute('aria-disabled','true');$('gpsAge').textContent='Waiting for GPS';}
-    renderAlarms(status,t); const camOnline=Boolean(t.camera.online);$('cameraState').className='camera-state '+(camOnline?'online':'offline');$('cameraState').innerHTML=`<i></i> ${camOnline?'Connected':'Waiting for camera'}`;if(status!==state.lastEventStatus){if(state.lastEventStatus)recordEvent(status==='normal'?'Flood status cleared':`Flood status ${status}`,status==='normal'?'Water level is below warning thresholds.':status==='warning'?'Water level threshold or medium float triggered.':'Critical depth or high float triggered.',status);state.lastEventStatus=status;}
+    renderAlarms(status,t);if(status!==state.lastEventStatus){if(state.lastEventStatus)recordEvent(status==='normal'?'Flood status cleared':`Flood status ${status}`,status==='normal'?'Water level is below warning thresholds.':status==='warning'?'Water level threshold or medium float triggered.':'Critical depth or high float triggered.',status);state.lastEventStatus=status;}
     const diag=t.diagnostics||{};$('temperatureValue').textContent=diag.temperatureC==null?'—':fmt(diag.temperatureC,1)+' °C';$('waterDistance').textContent=diag.waterDistanceCm==null?'—':fmt(diag.waterDistanceCm,1)+' cm';$('rainCount').textContent=diag.rainCount==null?'—':Math.round(diag.rainCount).toLocaleString();$('floatSwitchState').textContent=diag.floatSwitchActive==null?'—':diag.floatSwitchActive?'Active':'Inactive';
     $('systemMessage').textContent='Device telemetry received';$('uptimeLabel').textContent='Live connection';
   }
@@ -70,12 +70,50 @@
     $('mapLink').href='https://www.openstreetmap.org/';$('mapLink').setAttribute('aria-disabled','true');
   }
   function connectTelemetry(){const poll=async()=>{try{const response=await fetch('/api/telemetry',{method:'GET',cache:'no-store',headers:{Accept:'application/json'}});if(!response.ok)throw new Error('Telemetry API returned HTTP '+response.status);const data=await response.json();if(data.type==='status'||data.deviceOnline===false){$('connection').className='connection offline';$('connection').lastElementChild.textContent=state.telemetry?'Device offline · holding last reading':'Waiting for device';if(!state.telemetry)showWaiting();}else if((data.type==='telemetry'&&data.telemetry)||(data.stationId||data.water||data.diagnostics)){state.demo=false;$('connection').className='connection online';$('connection').lastElementChild.textContent='Device online';const t=normalize(data);state.telemetry=t;render(t);$('mapLink').removeAttribute('aria-disabled');}else{throw new Error('Unexpected telemetry response');}}catch(err){console.error('Telemetry polling error:',err);$('connection').className='connection offline';$('connection').lastElementChild.textContent='API unavailable · retrying';if(!state.telemetry)showWaiting();}finally{setTimeout(poll,2500);}};poll();}
-  function cameraRetry(){const img=$('cameraImage');img.hidden=true;$('cameraPlaceholder').hidden=false;$('cameraState').className='camera-state offline';$('cameraState').innerHTML='<i></i> Checking camera';const probe=new Image();let done=false;const finish=(ok)=>{if(done)return;done=true;clearTimeout(timeout);if(ok){img.src='/api/camera?t='+Date.now();img.hidden=false;$('cameraPlaceholder').hidden=true;$('cameraState').className='camera-state online';$('cameraState').innerHTML='<i></i> Connected';$('cameraClock').textContent='Stream connected';}else{$('cameraPlaceholder').hidden=false;$('cameraState').className='camera-state offline';$('cameraState').innerHTML='<i></i> Offline';$('cameraClock').textContent='No signal';}};const timeout=setTimeout(()=>finish(false),3500);probe.onload=()=>finish(true);probe.onerror=()=>finish(false);probe.src='/api/camera?t='+Date.now();}
-  $('retryCamera').addEventListener('click',cameraRetry);$('cameraImage').addEventListener('error',()=>{ $('cameraImage').hidden=true;$('cameraPlaceholder').hidden=false;$('cameraState').className='camera-state offline';$('cameraState').innerHTML='<i></i> Offline';clearTimeout(state.cameraRetryTimer);state.cameraRetryTimer=setTimeout(cameraRetry,5000)});$('fullscreenBtn').addEventListener('click',async()=>{const target=$('cameraFrame');try{if(document.fullscreenElement)await document.exitFullscreen();else if(target.requestFullscreen)await target.requestFullscreen();else{$('alarmNotice').textContent='Full screen is not supported by this browser.'}}catch{$('alarmNotice').textContent='Could not open full screen. Check browser permissions.'}});
+  function cameraRetry(){
+    const video=$('cameraVideo');
+    const placeholder=$('cameraPlaceholder');
+    const help=$('cameraHelp');
+    const setState=(label,online=false)=>{$('cameraState').className='camera-state '+(online?'online':'offline');$('cameraState').innerHTML='<i></i> '+label;};
+    if(state.cameraHls){state.cameraHls.destroy();state.cameraHls=null;}
+    video.pause();video.removeAttribute('src');video.load();video.hidden=true;
+    placeholder.hidden=false;setState('Connecting');$('cameraClock').textContent='Connecting…';
+    help.textContent='Connecting to the local MediaMTX HLS stream…';
+    let settled=false;
+    const fail=(message='Could not reach the CCTV stream. Check that VLC and MediaMTX are running.')=>{
+      if(settled)return;settled=true;video.hidden=true;placeholder.hidden=false;setState('Offline');$('cameraClock').textContent='No signal';help.textContent=message;
+    };
+    const ready=()=>{
+      video.hidden=false;placeholder.hidden=true;setState('Connected',true);$('cameraClock').textContent='Live · '+nowTime();
+    };
+    video.onplaying=ready;video.onerror=()=>fail();
+    const streamUrl='/cctv/index.m3u8';
+    if(window.Hls&&window.Hls.isSupported()){
+      const hls=new window.Hls({enableWorker:true,lowLatencyMode:true});
+      state.cameraHls=hls;
+      hls.on(window.Hls.Events.MANIFEST_PARSED,()=>{
+        video.hidden=false;placeholder.hidden=true;
+        video.play().catch(()=>{setState('Ready · press play',true);$('cameraClock').textContent='Ready';});
+      });
+      hls.on(window.Hls.Events.ERROR,(_event,data)=>{if(data.fatal)fail();});
+      hls.loadSource(streamUrl);hls.attachMedia(video);
+    }else if(video.canPlayType('application/vnd.apple.mpegurl')){
+      video.src=streamUrl;
+      video.addEventListener('loadedmetadata',()=>{
+        video.hidden=false;placeholder.hidden=true;
+        video.play().catch(()=>{setState('Ready · press play',true);$('cameraClock').textContent='Ready';});
+      },{once:true});
+    }else{
+      fail('This browser cannot play HLS video. Try an updated Chrome, Edge, or Safari browser.');
+    }
+    const timeout=setTimeout(()=>{if(video.hidden)fail('No video received. Make sure the VLC relay and MediaMTX are both running.')},10000);
+    video.addEventListener('playing',()=>clearTimeout(timeout),{once:true});
+  }
+  $('retryCamera').addEventListener('click',cameraRetry);$('fullscreenBtn').addEventListener('click',async()=>{const target=$('cameraFrame');try{if(document.fullscreenElement)await document.exitFullscreen();else if(target.requestFullscreen)await target.requestFullscreen();else{$('alarmNotice').textContent='Full screen is not supported by this browser.'}}catch{$('alarmNotice').textContent='Could not open full screen. Check browser permissions.'}});
   ['autoMode','visualOverride','acousticOverride','deviceTone'].forEach(id=>$(id).addEventListener('change',()=>{if(state.telemetry)renderAlarms(statusFor(state.telemetry),state.telemetry)}));$('clearEvents').addEventListener('click',()=>{state.events=[];renderEvents()});$('themeBtn').addEventListener('click',()=>{const root=document.documentElement;const current=root.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');root.dataset.theme=current==='light'?'dark':'light';$('themeBtn').textContent=root.dataset.theme==='light'?'☼':'◐';localStorage.setItem('armor-theme',root.dataset.theme)});
   try{const saved=localStorage.getItem('armor-theme');if(saved)document.documentElement.dataset.theme=saved}catch{}
   window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();state.installPrompt=e;$('installBtn').hidden=false});$('installBtn').addEventListener('click',async()=>{if(!state.installPrompt)return;state.installPrompt.prompt();await state.installPrompt.userChoice;state.installPrompt=null;$('installBtn').hidden=true});if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(()=>{}));
-  showWaiting();connectTelemetry();cameraRetry();state.cameraRetryTimer=setInterval(()=>{if($('cameraImage').hidden)cameraRetry()},10000);
+  showWaiting();connectTelemetry();cameraRetry();state.cameraRetryTimer=setInterval(()=>{if($('cameraVideo').hidden)cameraRetry()},10000);
 })();
 
 ;(()=>{
