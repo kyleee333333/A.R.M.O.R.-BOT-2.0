@@ -817,3 +817,7 @@ html,body{max-width:100%;overflow-x:hidden}.topbar{display:flex;gap:8px;height:a
   .top-actions .connection { font-size:10px !important; }
   .top-actions .icon-button { width:42px !important; }
 }
+
+
+/* V380 HLS live video */
+.camera-frame video{width:100%;height:100%;position:absolute;inset:0;object-fit:contain;background:#080f13}
